@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Avi AI OS — Personal Intelligence System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #030508;
+      --bg-panel: rgba(10, 14, 23, 0.65);
+      --bg-card: rgba(255, 255, 255, 0.02);
+      --bg-card-hover: rgba(255, 255, 255, 0.05);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.15);
+      --text: #f0f6fc;
+      --text-secondary: #8b949e;
+      --text-muted: #57606a;
+      --accent-green: #10b981;
+      --accent-green-glow: rgba(16, 185, 129, 0.3);
+      --accent-cyan: #06b6d4;
+      --accent-cyan-glow: rgba(6, 182, 212, 0.3);
+      --accent-purple: #8b5cf6;
+      --accent-purple-glow: rgba(139, 92, 246, 0.3);
+      --accent-red: #ef4444;
+      --accent-amber: #f59e0b;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-title: 'Outfit', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+      --glass-blur: blur(20px) saturate(180%);
+      --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      gap: 12px;
+      box-sizing: border-box;
+      position: relative;
+    }
+
+    /* ─── Background Drifting Blobs ─── */
+    .bg-glow-wrapper {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      z-index: -2;
+      pointer-events: none;
+    }
+    .bg-glow {
+      position: absolute;
+      top: -200px;
+      left: -200px;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.08) 0%, rgba(6, 182, 212, 0.03) 50%, transparent 80%);
+      filter: blur(80px);
+      animation: float-blob 25s infinite alternate ease-in-out;
+    }
+    .bg-glow-2 {
+      position: absolute;
+      bottom: -200px;
+      right: -200px;
+      width: 650px;
+      height: 650px;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.07) 0%, rgba(16, 185, 129, 0.02) 50%, transparent 80%);
+      filter: blur(80px);
+      animation: float-blob-reverse 30s infinite alternate ease-in-out;
+    }
+    @keyframes float-blob {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(120px, 80px) scale(1.15); }
+    }
+    @keyframes float-blob-reverse {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-80px, -120px) scale(1.2); }
+    }
+
+    /* ─── Top Bar ─── */
+    .topbar {
+      background: var(--bg-panel);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--glass-shadow);
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+    .logo { display: flex; align-items: center; gap: 12px; }
+    .logo-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-green), var(--accent-cyan));
+      box-shadow: 0 0 15px var(--accent-green-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: white;
+      font-family: var(--font-title);
+      flex-shrink: 0;
+    }
+    .logo-name {
+      font-family: var(--font-title);
+      font-size: 18px;
+      font-weight: 700;
+      background: linear-gradient(120deg, #ffffff, #a5b4fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .logo-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+    .topbar-pills { display: flex; gap: 8px; margin-left: auto; align-items: center; }
+    .pill {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: default;
+      transition: var(--transition);
+    }
+    .pill-online {
+      background: rgba(16, 185, 129, 0.12);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.05);
+    }
+    .pill-rag {
+      background: rgba(6, 182, 212, 0.12);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(6, 182, 212, 0.25);
+      box-shadow: 0 0 10px rgba(6, 182, 212, 0.05);
+    }
+    .pill-agents {
+      background: rgba(139, 92, 246, 0.12);
+      color: #a78bfa;
+      border: 1px solid rgba(139, 92, 246, 0.25);
+      box-shadow: 0 0 10px rgba(139, 92, 246, 0.05);
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1; transform: scale(1);} 50%{opacity:0.3; transform: scale(1.2);} }
+
+    /* ─── Main Layout ─── */
+    .main {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      gap: 12px;
+    }
+
+    /* ─── Sidebar ─── */
+    .sidebar {
+      width: 240px;
+      background: var(--bg-panel);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--glass-shadow);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+      overflow-y: auto;
+    }
+    .nav-section {
+      font-family: var(--font-title);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 10px 12px 6px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .nav-item {
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: var(--transition);
+      border: 1px solid transparent;
+      background: transparent;
+    }
+    .nav-item:hover {
+      background: var(--bg-card-hover);
+      color: var(--text);
+      transform: translateX(4px);
+    }
+    .nav-item.active {
+      background: rgba(16, 185, 129, 0.1);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.25);
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.05);
+    }
+    .nav-item i { width: 16px; text-align: center; font-size: 14px; }
+
+    /* ─── Chat Area ─── */
+    .chat-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--bg-panel);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--glass-shadow);
+      overflow: hidden;
+    }
+
+    /* Mode Tabs */
+    .mode-tabs {
+      background: rgba(8, 12, 18, 0.4);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .mode-tab {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text-secondary);
+      transition: var(--transition);
+      font-family: var(--font-body);
+    }
+    .mode-tab:hover {
+      color: var(--text);
+      border-color: var(--border-hover);
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .mode-tab.active {
+      background: linear-gradient(135deg, var(--accent-green), var(--accent-cyan));
+      color: white;
+      border-color: transparent;
+      box-shadow: 0 4px 15px var(--accent-green-glow);
+    }
+    .mode-label {
+      font-family: var(--font-title);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-left: auto;
+      letter-spacing: 0.05em;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 4px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    /* Messages */
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .messages::-webkit-scrollbar { width: 6px; height: 6px; }
+    .messages::-webkit-scrollbar-track { background: transparent; }
+    .messages::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 10px; }
+    .messages::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.25); }
+
+    .msg {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      max-width: 85%;
+      transform: translateY(10px);
+      opacity: 0;
+      animation: fadeInMsg 0.4s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+    }
+    @keyframes fadeInMsg {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg.user {
+      flex-direction: row-reverse;
+      align-self: flex-end;
+    }
+    .msg.assistant {
+      align-self: flex-start;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: var(--font-title);
+      box-shadow: var(--glass-shadow);
+    }
+    .av-ai {
+      background: linear-gradient(135deg, var(--accent-green), var(--accent-cyan));
+      color: white;
+      box-shadow: 0 4px 12px var(--accent-green-glow);
+    }
+    .av-user {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+      color: white;
+      box-shadow: 0 4px 12px var(--accent-cyan-glow);
+    }
+
+    .msg-content { max-width: 80%; }
+    .msg-bubble {
+      padding: 14px 18px;
+      border-radius: 16px;
+      font-size: 14.5px;
+      line-height: 1.65;
+      border: 1px solid var(--border);
+      background: rgba(10, 14, 20, 0.45);
+      color: var(--text);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    }
+    .msg.user .msg-bubble {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.12) 0%, rgba(139, 92, 246, 0.04) 100%);
+      border-color: rgba(6, 182, 212, 0.25);
+      border-top-right-radius: 4px;
+    }
+    .msg.assistant .msg-bubble {
+      border-top-left-radius: 4px;
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+    .msg-bubble pre {
+      background: rgba(3, 5, 8, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 14px;
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12.5px;
+      margin-top: 10px;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+    .msg-bubble code {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 13px;
+    }
+
+    .msg-meta { font-size: 11px; color: var(--text-muted); margin-top: 6px; padding: 0 4px; }
+    .msg-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .msg-tag {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: rgba(139, 92, 246, 0.12);
+      color: #a78bfa;
+      border: 1px solid rgba(139, 92, 246, 0.25);
+    }
+    .msg-tag.green {
+      background: rgba(16, 185, 129, 0.12);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.25);
+    }
+    .msg-tag.blue {
+      background: rgba(6, 182, 212, 0.12);
+      color: var(--accent-cyan);
+      border-color: rgba(6, 182, 212, 0.25);
+    }
+
+    /* Sources */
+    .sources { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .source-item {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent-green);
+      transition: var(--transition);
+    }
+    .source-item:hover {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border-hover);
+    }
+
+    /* Typing indicator */
+    .typing { display: flex; align-items: center; gap: 5px; padding: 14px 18px; }
+    .typing-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      animation: bounce 1.2s infinite;
+      box-shadow: 0 0 8px var(--accent-green-glow);
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce { 0%,100%{transform:translateY(0);opacity:0.4} 50%{transform:translateY(-6px);opacity:1} }
+
+    /* Input Row */
+    .input-area {
+      border-top: 1px solid var(--border);
+      background: rgba(8, 12, 18, 0.35);
+      padding: 16px 20px;
+      display: flex;
+      gap: 12px;
+      flex-direction: column;
+    }
+    .input-options { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .toggle-btn {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text-secondary);
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .toggle-btn:hover {
+      color: var(--text);
+      border-color: var(--border-hover);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .toggle-btn.on {
+      background: rgba(16, 185, 129, 0.12);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.3);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.08);
+    }
+    .input-row { display: flex; gap: 10px; align-items: flex-end; }
+    .input-actions { display: flex; gap: 6px; }
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text-secondary);
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+    .icon-btn:hover {
+      background: var(--bg-card-hover);
+      color: var(--text);
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+    }
+    .icon-btn.recording {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--accent-red);
+      border-color: rgba(239, 68, 68, 0.4);
+      box-shadow: 0 0 15px rgba(239, 68, 68, 0.3);
+      animation: pulse-red 1.5s infinite;
+    }
+    @keyframes pulse-red {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+      70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .input-wrap { flex: 1; position: relative; }
+    #user-input {
+      width: 100%;
+      min-height: 42px;
+      max-height: 120px;
+      background: rgba(3, 5, 8, 0.5);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 16px;
+      font-size: 14.5px;
+      font-family: var(--font-body);
+      color: var(--text);
+      resize: none;
+      outline: none;
+      transition: var(--transition);
+      line-height: 1.5;
+    }
+    #user-input:focus {
+      border-color: var(--accent-green);
+      background: rgba(3, 5, 8, 0.85);
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.08);
+    }
+    #user-input::placeholder { color: var(--text-muted); }
+    .send-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-md);
+      background: var(--accent-green);
+      border: none;
+      color: white;
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: var(--transition);
+      box-shadow: 0 4px 12px var(--accent-green-glow);
+    }
+    .send-btn:hover {
+      background: #059669;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+      transform: translateY(-2px);
+    }
+    .send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    /* ─── Right Panel ─── */
+    .right-panel {
+      width: 260px;
+      background: var(--bg-panel);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--glass-shadow);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+    .right-panel::-webkit-scrollbar { width: 3px; }
+    .right-panel::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.08); }
+    .panel-title {
+      font-family: var(--font-title);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .agent-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .agent-card:hover {
+      border-color: var(--accent-green);
+      background: rgba(16, 185, 129, 0.04);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.05);
+    }
+    .agent-card.active {
+      border-color: var(--accent-green);
+      background: rgba(16, 185, 129, 0.08);
+      box-shadow: 0 4px 20px rgba(16, 185, 129, 0.1);
+    }
+    .agent-head { display: flex; align-items: center; gap: 8px; }
+    .agent-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 8px var(--accent-green-glow);
+      flex-shrink: 0;
+      animation: pulse-green 2s infinite ease-in-out;
+    }
+    @keyframes pulse-green {
+      0%, 100% { transform: scale(1); opacity: 0.7; }
+      50% { transform: scale(1.3); opacity: 1; }
+    }
+    .agent-dot.idle { background: var(--text-muted); box-shadow: none; animation: none; }
+    .agent-name-text { font-size: 12.5px; font-weight: 600; color: var(--text); }
+    .agent-desc-text { font-size: 11px; color: var(--text-secondary); margin-top: 3px; }
+
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 8px;
+      text-align: center;
+      transition: var(--transition);
+    }
+    .stat-card:hover {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+    }
+    .stat-val { font-family: var(--font-title); font-size: 20px; font-weight: 700; color: var(--accent-cyan); }
+    .stat-lbl { font-size: 10px; color: var(--text-secondary); margin-top: 2px; text-transform: uppercase; font-weight: 600; letter-spacing: 0.02em; }
+
+    .lang-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .lang-chip {
+      font-size: 10.5px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      transition: var(--transition);
+    }
+    .lang-chip:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border-color: var(--border-hover);
+    }
+
+    .cap-list { display: flex; flex-direction: column; gap: 8px; }
+    .cap-item { font-size: 11.5px; color: var(--text-secondary); display: flex; align-items: center; gap: 8px; }
+    .cap-item i { color: var(--accent-green); font-size: 11px; width: 12px; }
+
+    /* File upload overlay */
+    #upload-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 5, 8, 0.7);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+    #upload-overlay.show { display: flex; }
+    .upload-box {
+      background: rgba(13, 17, 24, 0.85);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      width: 480px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+    }
+    .upload-title {
+      font-family: var(--font-title);
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+    .drop-zone {
+      border: 2px dashed rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md);
+      padding: 42px;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 14px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--accent-green);
+      color: var(--text);
+      background: rgba(16, 185, 129, 0.04);
+    }
+    .upload-progress { margin-top: 16px; display: none; }
+    .progress-bar { height: 5px; background: rgba(255, 255, 255, 0.05); border-radius: 3px; margin-top: 6px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--accent-green); border-radius: 3px; transition: width 0.3s; }
+    .upload-close {
+      margin-top: 16px;
+      padding: 8px 20px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: var(--font-body);
+      transition: var(--transition);
+    }
+    .upload-close:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border-color: var(--border-hover);
+    }
+
+    /* Voice Wave Animation */
+    .voice-wave {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: none;
+      align-items: center;
+      gap: 3px;
+      height: 20px;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .voice-wave.active {
+      display: flex;
+    }
+    .voice-wave span {
+      width: 3px;
+      height: 100%;
+      background-color: var(--accent-red);
+      border-radius: 2px;
+      animation: wave-bounce 0.8s ease-in-out infinite alternate;
+    }
+    .voice-wave span:nth-child(2) { animation-delay: 0.15s; }
+    .voice-wave span:nth-child(3) { animation-delay: 0.3s; }
+    .voice-wave span:nth-child(4) { animation-delay: 0.45s; }
+    .voice-wave span:nth-child(5) { animation-delay: 0.6s; }
+
+    @keyframes wave-bounce {
+      0% { height: 4px; }
+      100% { height: 20px; }
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) { .right-panel { display: none; } }
+    @media (max-width: 640px) { .sidebar { display: none; } }
+  </style>
+</head>
+<body>
+<div class="bg-glow-wrapper">
+  <div class="bg-glow"></div>
+  <div class="bg-glow-2"></div>
+</div>
+
+<!-- Top Bar -->
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-icon">AV</div>
+    <div>
+      <div class="logo-name">Avi AI OS</div>
+      <div class="logo-sub">Personal Intelligence — Nee kosam matrame</div>
+    </div>
+  </div>
+  <div class="topbar-pills">
+    <span class="pill pill-online"><span class="dot"></span> Online</span>
+    <span class="pill pill-rag" id="rag-pill"><i class="fa fa-file"></i> RAG Ready</span>
+    <span class="pill pill-agents"><i class="fa fa-robot"></i> 6 Agents</span>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="nav-section">Core</div>
+    <div class="nav-item active" onclick="setNav(this, 'chat')"><i class="fa fa-comments"></i> Chat</div>
+    <div class="nav-item" onclick="openUpload()"><i class="fa fa-file-circle-plus"></i> Upload Docs</div>
+    <div class="nav-item" onclick="setNav(this, 'search')"><i class="fa fa-globe"></i> Web Search</div>
+    <div class="nav-section">Intelligence</div>
+    <div class="nav-item" onclick="setNav(this,'agents')"><i class="fa fa-robot"></i> Agents</div>
+    <div class="nav-item" onclick="setNav(this,'memory')"><i class="fa fa-brain"></i> Memory / RAG</div>
+    <div class="nav-item" onclick="setNav(this,'code')"><i class="fa fa-code"></i> Code Mode</div>
+    <div class="nav-section">Preferences</div>
+    <div class="nav-item" onclick="setNav(this,'lang')"><i class="fa fa-language"></i> Language</div>
+    <div class="nav-item" onclick="clearChat()"><i class="fa fa-trash"></i> Clear Chat</div>
+  </div>
+
+  <!-- Chat Area -->
+  <div class="chat-area">
+    <div class="mode-tabs">
+      <button class="mode-tab active" onclick="setMode(this,'normal')">Normal</button>
+      <button class="mode-tab" onclick="setMode(this,'tenglish')">🇮🇳 Tenglish</button>
+      <button class="mode-tab" onclick="setMode(this,'agent')">🤖 Agentic</button>
+      <button class="mode-tab" onclick="setMode(this,'rag')">📚 RAG Docs</button>
+      <button class="mode-tab" onclick="setMode(this,'web')">🌐 Web</button>
+      <button class="mode-tab" onclick="setMode(this,'code')">💻 Code</button>
+      <span class="mode-label" id="mode-label">Talking to NVIDIA Llama 3.1 405B</span>
+    </div>
+
+    <div class="messages" id="messages">
+      <div class="msg" id="welcome-msg">
+        <div class="avatar av-ai">AV</div>
+        <div class="msg-content">
+          <div class="msg-bubble">
+            🙏 <strong>Namaskaram! Nenu Avi</strong> — mee Personal AI Operating System.<br><br>
+            Nenu chala powerful — NVIDIA Llama 3.1 405B brain tho. Mee kosmame work chestanu.<br><br>
+            <strong>Emi cheyagalanu:</strong><br>
+            📚 Mee 10,000+ documents lo search<br>
+            🌐 Internet lo real-time information<br>
+            🤖 Multiple AI agents deploy<br>
+            🎤 Telugu + English voice I/O<br>
+            💻 Code writing & debugging<br><br>
+            Telugu lo, English lo, or mix cheskundu — <em>"naa peru Avi, nenu ready!"</em> 🚀
+          </div>
+          <div class="msg-tags">
+            <span class="msg-tag green">RAG</span>
+            <span class="msg-tag blue">Web</span>
+            <span class="msg-tag">Tenglish</span>
+            <span class="msg-tag">Voice</span>
+            <span class="msg-tag">Agentic</span>
+          </div>
+          <div class="msg-meta">Avi AI OS · Ready</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input -->
+    <div class="input-area">
+      <div class="input-options">
+        <button class="toggle-btn" id="rag-toggle" onclick="toggleOpt('rag')"><i class="fa fa-book"></i> Use Docs</button>
+        <button class="toggle-btn" id="web-toggle" onclick="toggleOpt('web')"><i class="fa fa-globe"></i> Use Web</button>
+        <button class="toggle-btn" id="voice-toggle" onclick="toggleVoice()"><i class="fa fa-volume-high"></i> Voice Reply</button>
+      </div>
+      <div class="input-row">
+        <div class="input-actions">
+          <button class="icon-btn" id="mic-btn" title="Voice input (Telugu/English)" onclick="toggleMic()">
+            <i class="fa fa-microphone"></i>
+          </button>
+          <button class="icon-btn" title="Upload document" onclick="openUpload()">
+            <i class="fa fa-paperclip"></i>
+          </button>
+        </div>
+        <div class="input-wrap">
+          <textarea id="user-input" placeholder="Type in Telugu, English, or mix... e.g. 'naa schedule em undi?' or 'search latest AI news'" onkeydown="handleKey(event)" oninput="autoResize(this)" rows="1"></textarea>
+          <div class="voice-wave" id="voice-wave">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+        <button class="send-btn" id="send-btn" onclick="sendMessage()" title="Send">
+          <i class="fa fa-paper-plane"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Panel -->
+  <div class="right-panel">
+    <div>
+      <div class="panel-title">System Stats</div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-val" id="stat-docs">0</div><div class="stat-lbl">Docs Indexed</div></div>
+        <div class="stat-card"><div class="stat-val" id="stat-msgs">0</div><div class="stat-lbl">Messages</div></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel-title">AI Agents</div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div class="agent-card" onclick="activateAgent('Researcher')">
+          <div class="agent-head"><div class="agent-dot"></div><span class="agent-name-text">Researcher</span></div>
+          <div class="agent-desc-text">Web + fact search</div>
+        </div>
+        <div class="agent-card" onclick="activateAgent('Writer')">
+          <div class="agent-head"><div class="agent-dot"></div><span class="agent-name-text">Writer</span></div>
+          <div class="agent-desc-text">Drafts & content</div>
+        </div>
+        <div class="agent-card" onclick="activateAgent('Planner')">
+          <div class="agent-head"><div class="agent-dot idle"></div><span class="agent-name-text">Planner</span></div>
+          <div class="agent-desc-text">Goals & schedule</div>
+        </div>
+        <div class="agent-card" onclick="activateAgent('DevOps')">
+          <div class="agent-head"><div class="agent-dot idle"></div><span class="agent-name-text">DevOps</span></div>
+          <div class="agent-desc-text">Code & automation</div>
+        </div>
+        <div class="agent-card" onclick="activateAgent('Analyst')">
+          <div class="agent-head"><div class="agent-dot"></div><span class="agent-name-text">Analyst</span></div>
+          <div class="agent-desc-text">Data & insights</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel-title">Languages</div>
+      <div class="lang-grid">
+        <span class="lang-chip">Telugu</span>
+        <span class="lang-chip">English</span>
+        <span class="lang-chip">Tenglish</span>
+        <span class="lang-chip">Hindi</span>
+        <span class="lang-chip">Tamil</span>
+        <span class="lang-chip">Kannada</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel-title">Capabilities</div>
+      <div class="cap-list">
+        <div class="cap-item"><i class="fa fa-check"></i> 10,000+ Documents</div>
+        <div class="cap-item"><i class="fa fa-check"></i> Real-time Internet</div>
+        <div class="cap-item"><i class="fa fa-check"></i> Voice I/O (Telugu)</div>
+        <div class="cap-item"><i class="fa fa-check"></i> Multi-Agent AI</div>
+        <div class="cap-item"><i class="fa fa-check"></i> Code Generation</div>
+        <div class="cap-item"><i class="fa fa-check"></i> RAG Memory</div>
+        <div class="cap-item"><i class="fa fa-check"></i> Device Aware</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Upload Overlay -->
+<div id="upload-overlay">
+  <div class="upload-box">
+    <div class="upload-title">📁 Upload Documents to Avi's Memory</div>
+    <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="handleDrop(event)">
+      <i class="fa fa-cloud-arrow-up" style="font-size:32px;margin-bottom:10px;display:block;color:#1D9E75"></i>
+      Drop files here or click to browse<br>
+      <span style="font-size:12px;color:#484f58;margin-top:6px;display:block">PDF, DOCX, XLSX, TXT, CSV, PPTX, PY, JS — up to 10,000 files</span>
+    </div>
+    <input type="file" id="file-input" multiple accept=".pdf,.docx,.doc,.xlsx,.xls,.csv,.txt,.md,.pptx,.py,.js,.ts,.json,.html" style="display:none" onchange="uploadFiles(this.files)">
+    <div class="upload-progress" id="upload-progress">
+      <div style="font-size:12px;color:#8b949e" id="progress-text">Uploading...</div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+    <button class="upload-close" onclick="closeUpload()">Close</button>
+  </div>
+</div>
+
+<script>
+const API = "";  // Same origin — backend runs on same port
+
+// State
+let mode = "normal";
+let msgCount = 0;
+let history = [];
+let useRag = false;
+let useWeb = false;
+let voiceReply = false;
+let micActive = false;
+let recognition = null;
+let isThinking = false;
+
+// ─── Mode & Nav ───────────────────────────────────────────────────────────────
+function setMode(btn, m) {
+  document.querySelectorAll(".mode-tab").forEach(t => t.classList.remove("active"));
+  btn.classList.add("active");
+  mode = m;
+  const labels = {
+    normal: "Talking to NVIDIA Llama 3.1 405B",
+    tenglish: "Tenglish mode — Telugu+English mix",
+    agent: "Agentic — 6 AI agents coordinating",
+    rag: "RAG — Searching your documents",
+    web: "Web — Real-time internet access",
+    code: "Code — Master programmer mode"
+  };
+  document.getElementById("mode-label").textContent = labels[m] || "";
+  const msgs = {
+    tenglish: "Tenglish mode ready! Nenu meeru cheppindi anni chestanu. Mix chesukunu matladandi!",
+    agent: "Agentic mode activated! Nenu 6 specialist agents ni coordinate chestanu for complex tasks.",
+    rag: "RAG mode — Mee uploaded documents lo search chestanu. Upload docs first if not done yet!",
+    web: "Web search mode — Entire internet access ready! Real-time information fetch chestanu.",
+    code: "Code mode — Nenu master programmer gaa work chestanu. Any language, any problem!"
+  };
+  if (msgs[m]) addMessage(msgs[m], false, [m.toUpperCase()]);
+}
+
+function setNav(el, view) {
+  document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+  el.classList.add("active");
+  const msgs = {
+    chat: "Chat mode — Ready! Emi kavalo cheppandi.",
+    search: "Web search activated — Ask me anything, I'll search the internet!",
+    agents: "All 6 agents ready — Researcher, Writer, Planner, DevOps, Memory, Analyst!",
+    memory: "RAG Memory — Mee documents indexed ga unnay. Ask anything from them!",
+    code: "Code mode — Every language, every framework. Emi build cheyamantaro cheppandi!",
+    lang: "Languages: Telugu, English, Tenglish, Hindi, Tamil, Kannada — anni ready!"
+  };
+  if (msgs[view]) addMessage(msgs[view], false);
+}
+
+// ─── Toggles ──────────────────────────────────────────────────────────────────
+function toggleOpt(opt) {
+  if (opt === "rag") {
+    useRag = !useRag;
+    document.getElementById("rag-toggle").classList.toggle("on", useRag);
+  } else {
+    useWeb = !useWeb;
+    document.getElementById("web-toggle").classList.toggle("on", useWeb);
+  }
+}
+function toggleVoice() {
+  voiceReply = !voiceReply;
+  document.getElementById("voice-toggle").classList.toggle("on", voiceReply);
+}
+
+// ─── Chat ─────────────────────────────────────────────────────────────────────
+async function sendMessage() {
+  const inp = document.getElementById("user-input");
+  const text = inp.value.trim();
+  if (!text || isThinking) return;
+
+  inp.value = "";
+  inp.style.height = "42px";
+  addMessage(text, true);
+  showTyping(true);
+  isThinking = true;
+  document.getElementById("send-btn").disabled = true;
+
+  try {
+    const resp = await fetch(`${API}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: text,
+        mode: mode,
+        conversation_history: history.slice(-10),
+        use_rag: useRag,
+        use_web: useWeb
+      })
+    });
+
+    const data = await resp.json();
+    showTyping(false);
+
+    const tags = [];
+    if (data.agents_used?.length) tags.push(...data.agents_used.map(a => a));
+    if (data.sources?.length) tags.push(`${data.sources.length} docs`);
+    if (data.web_results?.length) tags.push("web");
+
+    addMessage(data.reply, false, tags, data.sources, data.web_results);
+
+    // Update history
+    history.push({ role: "user", content: text });
+    history.push({ role: "assistant", content: data.reply });
+
+    // Voice reply
+    if (voiceReply && data.reply) {
+      await speakText(data.reply);
+    }
+  } catch (err) {
+    showTyping(false);
+    addMessage("⚠️ Backend server ki connect avvadam ledu. Make sure `python main.py` run avutundо in your terminal!\n\nError: " + err.message, false, ["error"]);
+  }
+
+  isThinking = false;
+  document.getElementById("send-btn").disabled = false;
+}
+
+function addMessage(text, isUser, tags = [], sources = [], webResults = []) {
+  const msgs = document.getElementById("messages");
+  const div = document.createElement("div");
+  div.className = "msg" + (isUser ? " user" : "");
+
+  const avClass = isUser ? "av-user" : "av-ai";
+  const initials = isUser ? "ME" : "AV";
+
+  // Format text (basic markdown-like)
+  let formatted = text
+    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/```([\s\S]*?)```/g, "<pre>$1</pre>")
+    .replace(/\n/g, "<br>");
+
+  let tagsHtml = tags.length ? `<div class="msg-tags">${tags.map(t => `<span class="msg-tag">${t}</span>`).join("")}</div>` : "";
+
+  let sourcesHtml = "";
+  if (sources?.length) {
+    sourcesHtml = `<div class="sources">${sources.slice(0,3).map(s =>
+      `<div class="source-item">📄 ${s.file} — "${s.chunk.substring(0,80)}..."</div>`
+    ).join("")}</div>`;
+  }
+
+  let webHtml = "";
+  if (webResults?.length) {
+    webHtml = `<div class="sources">${webResults.slice(0,2).map(r =>
+      `<div class="source-item">🌐 <a href="${r.url}" target="_blank" style="color:#58a6ff">${r.title}</a></div>`
+    ).join("")}</div>`;
+  }
+
+  div.innerHTML = `
+    <div class="avatar ${avClass}">${initials}</div>
+    <div class="msg-content">
+      <div class="msg-bubble">${formatted}</div>
+      ${tagsHtml}
+      ${sourcesHtml}
+      ${webHtml}
+      <div class="msg-meta">${isUser ? "You" : "Avi AI OS"} · ${new Date().toLocaleTimeString()}</div>
+    </div>`;
+
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  msgCount++;
+  document.getElementById("stat-msgs").textContent = msgCount;
+}
+
+function showTyping(show) {
+  const existing = document.getElementById("typing-indicator");
+  if (existing) existing.remove();
+  if (show) {
+    const div = document.createElement("div");
+    div.id = "typing-indicator";
+    div.className = "msg";
+    div.innerHTML = `<div class="avatar av-ai">AV</div><div class="msg-bubble typing"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+    document.getElementById("messages").appendChild(div);
+    document.getElementById("messages").scrollTop = 99999;
+  }
+}
+
+// ─── Voice ────────────────────────────────────────────────────────────────────
+function toggleMic() {
+  const btn = document.getElementById("mic-btn");
+  const wave = document.getElementById("voice-wave");
+  if (micActive) {
+    recognition?.stop();
+    micActive = false;
+    btn.classList.remove("recording");
+    if (wave) wave.classList.remove("active");
+    return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { addMessage("Voice recognition: mee browser support cheyyadam ledu. Chrome use cheyyi!", false); return; }
+
+  recognition = new SR();
+  recognition.lang = "te-IN";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.onresult = (e) => {
+    const t = e.results[0][0].transcript;
+    document.getElementById("user-input").value = t;
+    micActive = false;
+    btn.classList.remove("recording");
+    if (wave) wave.classList.remove("active");
+    sendMessage();
+  };
+  recognition.onend = () => { 
+    micActive = false; 
+    btn.classList.remove("recording"); 
+    if (wave) wave.classList.remove("active");
+  };
+  recognition.onerror = () => { 
+    micActive = false; 
+    btn.classList.remove("recording"); 
+    if (wave) wave.classList.remove("active");
+  };
+  recognition.start();
+  micActive = true;
+  btn.classList.add("recording");
+  if (wave) wave.classList.add("active");
+  addMessage("🎤 Listening... Telugu or English lo cheppandi!", false);
+}
+
+async function speakText(text) {
+  try {
+    // Use browser TTS as primary (no server needed)
+    const utterance = new SpeechSynthesisUtterance(text.replace(/[*_`#]/g, "").substring(0, 300));
+    utterance.lang = "te-IN";
+    utterance.rate = 0.9;
+    window.speechSynthesis.speak(utterance);
+  } catch (e) {
+    console.error("TTS error:", e);
+  }
+}
+
+// ─── Upload ───────────────────────────────────────────────────────────────────
+function openUpload() { document.getElementById("upload-overlay").classList.add("show"); }
+function closeUpload() { document.getElementById("upload-overlay").classList.remove("show"); }
+function dragOver(e) { e.preventDefault(); document.getElementById("drop-zone").classList.add("dragover"); }
+function dragLeave(e) { document.getElementById("drop-zone").classList.remove("dragover"); }
+function handleDrop(e) { e.preventDefault(); dragLeave(e); uploadFiles(e.dataTransfer.files); }
+
+async function uploadFiles(files) {
+  if (!files || !files.length) return;
+  const progress = document.getElementById("upload-progress");
+  const fill = document.getElementById("progress-fill");
+  const txt = document.getElementById("progress-text");
+  progress.style.display = "block";
+
+  const formData = new FormData();
+  for (const f of files) formData.append("files", f);
+
+  txt.textContent = `Uploading ${files.length} file(s)...`;
+  fill.style.width = "30%";
+
+  try {
+    const resp = await fetch(`${API}/upload`, { method: "POST", body: formData });
+    fill.style.width = "100%";
+    const data = await resp.json();
+    txt.textContent = `✅ ${data.uploaded} files indexed!`;
+    addMessage(`✅ ${data.uploaded} documents uploaded and indexed into Avi's memory! Ippudu mee docs lo search cheyyadam ready.`, false, ["RAG"]);
+    // Update doc count
+    loadStats();
+    setTimeout(() => { progress.style.display = "none"; fill.style.width = "0%"; closeUpload(); }, 2000);
+  } catch (err) {
+    txt.textContent = "Backend server running ledu. Start it first!";
+    fill.style.width = "0%";
+  }
+}
+
+async function loadStats() {
+  try {
+    const resp = await fetch(`${API}/documents`);
+    const data = await resp.json();
+    document.getElementById("stat-docs").textContent = data.total || 0;
+  } catch (e) { /* server not running yet */ }
+}
+
+function activateAgent(name) {
+  addMessage(`🤖 [${name} Agent] activated — meeru emi cheyamantaro cheppandi, I'll handle it!`, false, [name]);
+}
+
+function clearChat() {
+  const msgs = document.getElementById("messages");
+  msgs.innerHTML = "";
+  history = [];
+  msgCount = 0;
+  document.getElementById("stat-msgs").textContent = "0";
+  addMessage("Chat cleared! Nenu ready — emi cheyamantaro cheppandi!", false);
+}
+
+function handleKey(e) {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+function autoResize(el) {
+  el.style.height = "42px";
+  el.style.height = Math.min(el.scrollHeight, 120) + "px";
+}
+
+// Init
+loadStats();
+</script>
+</body>
+</html>
